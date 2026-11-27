@@ -1,34 +1,28 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Citadel Schools CBT</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Citadel Schools CBT</title>
 <style>
 :root{--b:#1565ff;--o:#ff8a00;--g:#12b76a;--r:#ef4444;--bg:#fff7e0;--ink:#1b1b3a}
 *{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:linear-gradient(90deg,var(--b),#7c3aed);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
-header h1{margin:0;font-size:1.3rem}header span{color:#ffd23f}
-main{max-width:900px;margin:18px auto;padding:0 14px}
+header h1{margin:0;font-size:1.3rem}header span{color:#ffd23f}main{max-width:900px;margin:18px auto;padding:0 14px}
 .card{background:#fff;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 4px 14px #0001;border-top:5px solid var(--o)}
 button{border:0;border-radius:10px;padding:11px 18px;font-size:1rem;font-weight:700;color:#fff;background:var(--b);cursor:pointer;margin:3px}
-button.o{background:var(--o)}button.g{background:var(--g)}button.r{background:var(--r)}button.w{background:#e8e8f5;color:var(--ink)}
-input,select,textarea{width:100%;padding:11px;margin:5px 0 10px;border:2px solid #d6d9f5;border-radius:10px;font-size:1rem}
+button:disabled{opacity:.4}button.o{background:var(--o)}button.g{background:var(--g)}button.r{background:var(--r)}button.w{background:#e8e8f5;color:var(--ink)}
+input,select,textarea{width:100%;padding:11px;margin:5px 0 10px;border:2px solid #d6d9f5;border-radius:10px;font-size:1rem;font-family:inherit}
 .big{display:flex;gap:14px;flex-wrap:wrap}.big button{flex:1;min-width:200px;padding:30px;font-size:1.3rem}
-table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #eee;text-align:left;font-size:.95rem}th{background:#eef2ff}
-.opt{display:block;padding:12px;margin:8px 0;border:2px solid #d6d9f5;border-radius:10px;cursor:pointer}
-.opt.sel{background:#dbe7ff;border-color:var(--b)}
-#timer{position:sticky;top:0;background:var(--r);color:#fff;text-align:center;font-size:1.5rem;font-weight:800;padding:8px;border-radius:0 0 12px 12px;z-index:5}
-.score{font-size:3rem;text-align:center;color:var(--g);font-weight:800}.err{color:var(--r);font-weight:700}.tabs{margin-bottom:10px}
-small{color:#667}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #eee;text-align:left;font-size:.95rem}th{background:#eef2ff}.sc{overflow-x:auto}
+.opt{padding:13px;margin:9px 0;border:2px solid #d6d9f5;border-radius:10px;cursor:pointer;font-size:1.05rem}.opt.sel{background:#dbe7ff;border-color:var(--b);font-weight:700}
+#timer{position:sticky;top:0;background:var(--b);color:#fff;text-align:center;font-size:1.5rem;font-weight:800;padding:8px;border-radius:0 0 12px 12px;z-index:5}#timer.warn{background:var(--r)}
+.nav b{display:inline-block;width:40px;height:40px;line-height:40px;text-align:center;margin:3px;border-radius:8px;background:#e8e8f5;cursor:pointer}.nav .ans{background:var(--g);color:#fff}.nav .cur{background:var(--o);color:#fff}
+.score{font-size:3.2rem;text-align:center;color:var(--g);font-weight:800}.err{color:var(--r);font-weight:700}small{color:#667}@media print{header,button,select,input,textarea,small,h4{display:none}}
+.av{width:64px;height:64px;border-radius:50%;background:var(--o);color:#fff;font-size:2rem;font-weight:800;display:flex;align-items:center;justify-content:center;float:left;margin-right:14px}
 </style></head><body>
-<header><h1>🎓 Citadel <span>Schools</span> CBT</h1><button class="o" id="home" onclick="home()">Home</button></header>
+<header><h1>🎓 Citadel <span>Schools</span> CBT</h1><button class="o" onclick="home()">Home</button></header>
 <main id="app"></main>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-firestore-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
-/* ====== STEP 2: PASTE YOUR FIREBASE DETAILS HERE ====== */
 const firebaseConfig = {
   apiKey: "AIzaSyC2GwtKPUhH1j1S4f8Toi1wdwrdHw4MPq8",
   authDomain: "citadel-schools.firebaseapp.com",
@@ -37,157 +31,137 @@ const firebaseConfig = {
   messagingSenderId: "376899806788",
   appId: "1:376899806788:web:e55b18e25f7b62e3793e11"
 };
-/* ====================================================== */
-
 firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-const auth = firebase.auth();
+const db = firebase.firestore(), auth = firebase.auth();
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-const $ = id => document.getElementById(id);
-const app = $("app");
+const $ = i => document.getElementById(i), app = $("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, " ");
-let me = null, timerId = null, Q = [];
-
+const key = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+const classes = l => { const m = {}; l.forEach(x => { if(!m[key(x.cls)]) m[key(x.cls)] = x.cls; }); return Object.values(m).sort(); };
+let me = null, E = null, st = null, timerId = null, Q = [], X = {};
 async function all(c){ const s = await db.collection(c).get(); return s.docs.map(d => ({id:d.id, ...d.data()})); }
 
-function home(){
-  clearInterval(timerId); me = null; auth.signOut();
-  app.innerHTML = `<div class="card"><h2>Welcome to Citadel Schools Computer Based Test</h2>
-  <div class="big"><button onclick="stuLogin()">🧑‍🎓 I am a Student</button><button class="o" onclick="teaLogin()">👩‍🏫 I am a Teacher</button></div></div>`;
-}
+function home(){ clearInterval(timerId); me = null; auth.signOut();
+  app.innerHTML = `<div class="card"><h2>Welcome to Citadel Schools Computer Based Test</h2><div class="big"><button onclick="stuLogin()">🧑‍🎓 I am a Student</button><button class="o" onclick="teaLogin()">👩‍🏫 I am a Teacher</button></div></div>`; }
 
-/* ---------- STUDENT ---------- */
+/* ===== STUDENT ===== */
 function stuLogin(msg=""){
-  app.innerHTML = `<div class="card"><h2>Student Login</h2>
-  <label>Full Name</label><input id="n" placeholder="e.g. Ada Okafor">
-  <label>Class</label><input id="c" placeholder="e.g. JSS 2A">
-  <p class="err">${msg}</p><button onclick="stuGo()">Login</button></div>`;
-}
+  app.innerHTML = `<div class="card"><h2>Student Login</h2><label>Full Name</label><input id="n" placeholder="e.g. Ada Okafor"><label>Class</label><input id="c" placeholder="e.g. JSS 2A"><label>PIN (from your teacher)</label><input id="pn" type="password" inputmode="numeric">
+  <p class="err">${msg}</p><button onclick="stuGo()">Login</button></div>`; }
 async function stuGo(){
-  const n = norm($("n").value), c = norm($("c").value);
-  const list = await all("students");
-  const s = list.find(x => norm(x.name) === n && norm(x.cls) === c);
-  if(!s) return stuLogin("Not found. Check your name and class, or ask your teacher.");
-  me = s; stuDash();
-}
+  const n = key($("n").value), c = key($("c").value), p = $("pn").value.trim();
+  const s = (await all("students")).find(x => key(x.name) === n && key(x.cls) === c);
+  if(!s || String(s.pin||"").trim() !== p) return stuLogin("Wrong name, class or PIN. Ask your teacher.");
+  me = s; stuDash(); }
 async function stuDash(){
-  app.innerHTML = `<div class="card">Loading...</div>`;
-  const [exams, res] = await Promise.all([all("exams"), all("results")]);
-  const mine = res.filter(r => r.sid === me.id);
-  const avail = exams.filter(e => norm(e.cls) === norm(me.cls) && norm(e.course) === norm(me.course));
-  app.innerHTML = `<div class="card"><h2>Hello, ${esc(me.name)} 👋</h2><p>Class: <b>${esc(me.cls)}</b> | Course: <b>${esc(me.course)}</b></p></div>
-  <div class="card"><h3>Available Tests</h3>${avail.map(e => {
-    const done = mine.find(r => r.eid === e.id);
-    return `<p><b>${esc(e.title)}</b> (${e.mins} min, ${e.qs.length} questions) ` +
-      (done ? `<span class="err" style="color:var(--g)">Done: ${done.score}/${done.total}</span>` : `<button class="g" onclick="startTest('${e.id}')">Take Test</button>`) + `</p>`;
-  }).join("") || "<p>No test available yet.</p>"}</div>
-  <div class="card"><h3>My Scores</h3><table><tr><th>Test</th><th>Score</th><th>Date</th></tr>${mine.map(r =>
-    `<tr><td>${esc(r.title)}</td><td><b>${r.score}/${r.total}</b></td><td>${new Date(r.time).toLocaleDateString()}</td></tr>`).join("") || "<tr><td colspan=3>No scores yet</td></tr>"}</table></div>`;
-}
-async function startTest(id){
-  const e = (await db.collection("exams").doc(id).get()).data();
+  clearInterval(timerId); app.innerHTML = `<div class="card">Loading...</div>`;
+  const [ex, res] = await Promise.all([all("exams"), all("results")]);
+  X.ex = ex; const mine = res.filter(r => r.sid === me.id).sort((a,b) => b.time - a.time);
+  const av = ex.filter(e => key(e.cls) === key(me.cls) && key(e.course) === key(me.course));
+  app.innerHTML = `<div class="card"><div class="av">${esc(me.name[0].toUpperCase())}</div><h2 style="margin:0">${esc(me.name)}</h2><p style="margin:4px 0">Class: <b>${esc(me.cls)}</b> | Course: <b>${esc(me.course)}</b></p><div style="clear:both"></div></div>
+  <div class="card"><h3>Available Tests</h3>${av.map(e => { const d = mine.find(r => r.eid === e.id);
+    return `<p><b>${esc(e.title)}</b> <small>[${esc(e.kind||"Exam")}]</small><br><small>${e.qs.length} questions, ${e.mins} minutes</small> ` + (d ? `<b style="color:var(--g)">Done: ${d.score}/${d.total}</b>` : `<button class="g" onclick="intro('${e.id}')">Take Test</button>`) + `</p>`; }).join("") || `<p>No test available yet for <b>${esc(me.cls)}</b> / <b>${esc(me.course)}</b>.</p>`}</div>
+  <div class="card"><h3>My Exam Scores</h3><div class="sc"><table><tr><th>Test</th><th>Score</th><th>Date</th></tr>${mine.map(r => `<tr><td>${esc(r.title)}</td><td><b>${r.score}/${r.total}</b></td><td>${new Date(r.time).toLocaleDateString()}</td></tr>`).join("") || "<tr><td colspan=3>No scores yet</td></tr>"}</table></div></div>`; }
+function intro(id){
+  E = X.ex.find(e => e.id === id);
+  app.innerHTML = `<div class="card"><h2>${esc(E.title)}</h2><p style="font-size:1.2rem"><b>${E.qs.length} questions &bull; ${E.mins} minutes</b></p>
+  <h4>Instructions</h4><ul><li>The timer starts when you tap <b>Continue</b>.</li><li>Tap an option to answer. Use <b>Previous</b> and <b>Next</b>, or the numbers, to move around.</li><li>You can change your answers before you submit.</li><li>The test submits itself when time ends.</li><li>You can take this test only once.</li></ul>
+  <button class="w" onclick="stuDash()">Back</button><button class="g" onclick="begin()">Continue ▶</button></div>`; }
+async function begin(){
   const old = await db.collection("results").where("sid","==",me.id).get();
-  if(old.docs.some(d => d.data().eid === id)) return stuDash();
-  const ans = new Array(e.qs.length).fill(-1);
-  const end = Date.now() + e.mins * 60000;
-  let done = false;
-  app.innerHTML = `<div id="timer"></div>` + e.qs.map((q,i) => `<div class="card"><b>${i+1}. ${esc(q.q)}</b>` +
-    q.o.map((o,j) => `<label class="opt" id="o${i}_${j}"><input type="radio" name="q${i}" style="width:auto;margin-right:8px" onchange="pick(${i},${j},${q.o.length})">${"ABCD"[j]}. ${esc(o)}</label>`).join("") + `</div>`).join("") +
-    `<button class="g" style="width:100%;font-size:1.2rem" onclick="submitNow()">Submit Test</button>`;
-  window.pick = (i,j,n) => { ans[i] = j; for(let k=0;k<n;k++) $(`o${i}_${k}`).classList.toggle("sel", k===j); };
-  window.submitNow = async () => {
-    if(done) return; done = true; clearInterval(timerId);
-    const score = e.qs.reduce((t,q,i) => t + (ans[i] === q.a ? 1 : 0), 0);
-    await db.collection("results").add({sid:me.id, sname:me.name, cls:me.cls, eid:id, title:e.title, score, total:e.qs.length, time:Date.now()});
-    app.innerHTML = `<div class="card"><h2 style="text-align:center">Test Submitted ✅</h2><div class="score">${score} / ${e.qs.length}</div>
-      <p style="text-align:center">${Math.round(score/e.qs.length*100)}%</p><div style="text-align:center"><button onclick="stuDash()">Go to Dashboard</button></div></div>`;
-  };
-  const tick = () => { const left = Math.max(0, end - Date.now()), m = Math.floor(left/60000), s = Math.floor(left%60000/1000);
-    $("timer").textContent = `⏱ ${m}:${String(s).padStart(2,"0")}`; if(left <= 0) submitNow(); };
-  tick(); timerId = setInterval(tick, 500);
-}
+  if(old.docs.some(d => d.data().eid === E.id)) return stuDash();
+  const k = `cbt_${me.id}_${E.id}`; let sv = null;
+  try{ sv = JSON.parse(localStorage.getItem(k)); }catch(e){}
+  st = sv && sv.ans && sv.ans.length === E.qs.length ? sv : {ans:new Array(E.qs.length).fill(-1), i:0, end:Date.now()+E.mins*60000};
+  st.k = k; st.done = false; sv2(); draw(); timerId = setInterval(tick, 500); }
+const sv2 = () => { try{ localStorage.setItem(st.k, JSON.stringify({ans:st.ans, i:st.i, end:st.end})); }catch(e){} };
+function draw(){
+  const q = E.qs[st.i], n = E.qs.length;
+  app.innerHTML = `<div id="timer"></div><div class="card"><small>Question ${st.i+1} of ${n}</small><h3>${esc(q.q)}</h3>` +
+   q.o.map((o,j) => `<div class="opt ${st.ans[st.i]===j?'sel':''}" onclick="pick(${j})">${"ABCD"[j]}. ${esc(o)}</div>`).join("") +
+   `<button class="w" onclick="go(${st.i-1})" ${st.i?'':'disabled'}>◀ Previous</button><button onclick="go(${st.i+1})" ${st.i<n-1?'':'disabled'}>Next ▶</button></div>
+   <div class="card"><div class="nav">${E.qs.map((_,k) => `<b class="${k===st.i?'cur':st.ans[k]>=0?'ans':''}" onclick="go(${k})">${k+1}</b>`).join("")}</div><small>Green = answered, Orange = current</small></div>
+   <button class="g" style="width:100%;font-size:1.2rem" onclick="ask()">Submit Test</button>`; tick(); }
+function pick(j){ st.ans[st.i] = j; sv2(); draw(); }
+function go(k){ if(k<0||k>=E.qs.length) return; st.i = k; sv2(); draw(); }
+function tick(){ if(!st || st.done) return; const left = Math.max(0, st.end - Date.now()), t = $("timer");
+  if(t){ t.textContent = `⏱ ${Math.floor(left/60000)}:${String(Math.floor(left%60000/1000)).padStart(2,"0")}` + (left<=300000 && left>0 ? " (less than 5 min!)" : ""); t.classList.toggle("warn", left <= 300000); }
+  if(left <= 0) fin(); }
+function ask(){ const u = st.ans.filter(a => a < 0).length;
+  if(confirm(u ? `You have ${u} unanswered question(s). Submit anyway?` : "Submit your test now?")) fin(); }
+async function fin(){
+  if(st.done) return; st.done = true; clearInterval(timerId);
+  const score = E.qs.reduce((t,q,i) => t + (st.ans[i] === q.a ? 1 : 0), 0);
+  try{ await db.collection("results").add({sid:me.id, sname:me.name, cls:me.cls, eid:E.id, title:E.title, kind:E.kind||"Exam", score, total:E.qs.length, time:Date.now()}); localStorage.removeItem(st.k); }
+  catch(e){ st.done = false; timerId = setInterval(tick, 500); return alert("Could not submit. Check your network and tap Submit again."); }
+  app.innerHTML = `<div class="card"><h2 style="text-align:center">Test Submitted ✅</h2><div class="score">${score} / ${E.qs.length}</div><p style="text-align:center;font-size:1.3rem">${Math.round(score/E.qs.length*100)}%</p><div style="text-align:center"><button onclick="stuDash()">Go to Dashboard</button></div></div>`; }
 
-/* ---------- TEACHER ---------- */
+/* ===== TEACHER ===== */
 function teaLogin(msg=""){
-  app.innerHTML = `<div class="card"><h2>Teacher Login</h2><label>Email</label><input id="em1" type="email"><label>Password</label><input id="p" type="password">
-  <p class="err">${msg}</p><button class="o" onclick="teaGo()">Login</button></div>`;
-}
-async function teaGo(){
-  try{ await auth.signInWithEmailAndPassword($("em1").value.trim(), $("p").value); teaTab("students"); }
-  catch(e){ teaLogin("Wrong email or password"); }
-}
+  app.innerHTML = `<div class="card"><h2>Teacher Login</h2><label>Email</label><input id="em1" type="email"><label>Password</label><input id="p" type="password"><p class="err">${msg}</p><button class="o" onclick="teaGo()">Login</button></div>`; }
+async function teaGo(){ try{ await auth.signInWithEmailAndPassword($("em1").value.trim(), $("p").value); teaTab("students"); }catch(e){ teaLogin("Wrong email or password"); } }
 function teaTab(t){
-  const bar = `<div class="tabs"><button class="${t==='students'?'':'w'}" onclick="teaTab('students')">Students</button>
-  <button class="${t==='exam'?'':'w'}" onclick="teaTab('exam')">Create Test</button>
-  <button class="${t==='scores'?'':'w'}" onclick="teaTab('scores')">Scores</button></div>`;
-  app.innerHTML = bar + `<div id="tb" class="card">Loading...</div>`;
-  ({students:tStudents, exam:tExam, scores:tScores})[t]();
-}
+  const b = (k,l) => `<button class="${t===k?'':'w'}" onclick="teaTab('${k}')">${l}</button>`;
+  app.innerHTML = `<div>${b('students','Students')}${b('exam','Create Test')}${b('scores','Scores')}</div><div id="tb" class="card">Loading...</div>`;
+  ({students:tStudents, exam:tExam, scores:tScores})[t](); }
+const dl = (name, rows) => { const q = v => '"' + String(v ?? "").replace(/"/g,'""') + '"';
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(q).join(",")).join("\n")], {type:"text/csv"})); a.download = name; a.click(); };
 async function tStudents(){
-  const list = await all("students");
-  $("tb").innerHTML = `<h3>Register Student</h3><input id="sn" placeholder="Full name"><input id="sc" placeholder="Class (e.g. JSS 2A)"><input id="sk" placeholder="Course (e.g. Mathematics)">
-  <button class="g" onclick="addStu()">Add Student</button><h3>Registered (${list.length})</h3>
-  <table><tr><th>Name</th><th>Class</th><th>Course</th><th></th></tr>${list.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td>${esc(s.course)}</td>
-  <td><button class="r" onclick="delDoc('students','${s.id}','students')">X</button></td></tr>`).join("")}</table>`;
-}
+  X.st = await all("students"); const cl = classes(X.st);
+  $("tb").innerHTML = `<h3>Register one student</h3><input id="sn" placeholder="Full name"><input id="sc" placeholder="Class (e.g. JSS 2A)"><input id="sk" placeholder="Course (e.g. Mathematics)"><input id="sp" placeholder="PIN (e.g. 4 numbers)"><button class="g" onclick="addStu()">Add Student</button>
+  <h3>Register many students</h3><small>Download the sheet, fill it in Excel or on paper, then upload it here (or paste it). Format: Name, Class, Course, PIN</small><br>
+  <button class="w" onclick="dl('registration-sheet.csv',[['Name','Class','Course','PIN'],['Ada Okafor','JSS 2A','Mathematics','1234']])">⬇ Download registration sheet</button>
+  <input type="file" accept=".csv,.txt" onchange="const f=this.files[0]; if(f) f.text().then(t => $('bulk').value = t)"><textarea id="bulk" rows="4" placeholder="Ada Okafor, JSS 2A, Mathematics, 1234"></textarea><button onclick="bulkAdd()">Add All</button>
+  <h3>Registered students</h3><select id="cf" onchange="stList()"><option value="">All classes</option>${cl.map(c => `<option>${esc(c)}</option>`).join("")}</select>
+  <button class="g" onclick="dlStu()">⬇ Download this class list</button><button class="w" onclick="window.print()">🖨 Print</button><div id="sl"></div>`; stList(); }
+const stF = () => X.st.filter(s => !$("cf").value || key(s.cls) === key($("cf").value)).sort((a,b) => (a.cls+a.name).localeCompare(b.cls+b.name));
+function stList(){ const l = stF(); $("sl").innerHTML = `<p><b>${l.length}</b> student(s)</p><div class="sc"><table><tr><th>Name</th><th>Class</th><th>Course</th><th>PIN</th><th></th></tr>${l.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td>${esc(s.course)}</td><td>${esc(s.pin)}</td><td><button class="r" onclick="delDoc('students','${s.id}','students')">X</button></td></tr>`).join("")}</table></div>`; }
+function dlStu(){ dl(`citadel-${$("cf").value || "all"}-students.csv`, [["Name","Class","Course","PIN"], ...stF().map(s => [s.name,s.cls,s.course,s.pin])]); }
 async function addStu(){
-  const n=$("sn").value.trim(), c=$("sc").value.trim(), k=$("sk").value.trim();
-  if(!n||!c||!k) return alert("Fill all three boxes");
-  await db.collection("students").add({name:n, cls:c, course:k}); tStudents();
-}
-async function delDoc(col,id,tab){ if(confirm("Delete?")){ await db.collection(col).doc(id).delete(); teaTab(tab); } }
+  const v = ["sn","sc","sk","sp"].map(i => $(i).value.trim()); if(v.some(x => !x)) return alert("Fill all four boxes");
+  await db.collection("students").add({name:v[0], cls:v[1], course:v[2], pin:v[3]}); tStudents(); }
+async function bulkAdd(){
+  const rows = $("bulk").value.split("\n").map(l => l.split(/[,\t]/).map(x => x.trim().replace(/^"|"$/g,""))).filter(r => r.length >= 4 && r.every(Boolean) && r[0].toLowerCase() !== "name");
+  if(!rows.length) return alert("Use this format on each line: Name, Class, Course, PIN");
+  for(let i=0; i<rows.length; i+=400){ const bt = db.batch(); rows.slice(i,i+400).forEach(r => bt.set(db.collection("students").doc(), {name:r[0], cls:r[1], course:r[2], pin:r[3]})); await bt.commit(); }
+  alert(rows.length + " students added"); tStudents(); }
+async function delDoc(c,id,tab){ if(confirm("Delete?")){ await db.collection(c).doc(id).delete(); teaTab(tab); } }
 
-function tExam(){
-  Q = [];
-  $("tb").innerHTML = `<h3>Create Test</h3><input id="et" placeholder="Test title (e.g. Maths First Term Test)"><input id="ec" placeholder="Class (e.g. JSS 2A)"><input id="ek" placeholder="Course (same as student's course)">
-  <input id="em" type="number" placeholder="Time in minutes (e.g. 30)">
-  <h4>Add a question</h4><textarea id="qq" rows="2" placeholder="Question"></textarea>
-  <input id="a0" placeholder="Option A"><input id="a1" placeholder="Option B"><input id="a2" placeholder="Option C"><input id="a3" placeholder="Option D">
-  <select id="ans"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option></select>
-  <button onclick="addQ()">+ Add Question</button>
-  <h4>Or upload a PDF</h4><small>Each question like: 1. Question text / A. option / B. option / C. option / D. option / Answer: B</small>
-  <input type="file" id="pf" accept=".pdf" onchange="readPdf(this.files[0])">
-  <div id="pv"></div><button class="g" onclick="saveExam()">Save Test</button>`;
-}
-function addQ(){
-  const q = $("qq").value.trim(), o = [0,1,2,3].map(i => $("a"+i).value.trim());
+async function tExam(){ Q = [];
+  const sl = await all("students"), cl = classes(sl), co = [...new Set(sl.map(x => x.course))];
+  $("tb").innerHTML = `<h3>Create Exam or Test</h3><select id="ekind"><option>Exam</option><option>Test</option></select><input id="et" placeholder="Title (e.g. PVS First Term Exam)">
+  <input id="ec" list="cls" placeholder="Class (pick or type)"><datalist id="cls">${cl.map(c => `<option value="${esc(c)}">`).join("")}</datalist><input id="ek" list="crs" placeholder="Course (pick or type)"><datalist id="crs">${co.map(c => `<option value="${esc(c)}">`).join("")}</datalist><input id="em" type="number" placeholder="Time in minutes (e.g. 30)">
+  <h4>Add a question</h4><textarea id="qq" rows="2" placeholder="Question"></textarea><input id="a0" placeholder="Option A"><input id="a1" placeholder="Option B"><input id="a2" placeholder="Option C"><input id="a3" placeholder="Option D">
+  <select id="ans"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option></select><button onclick="addQ()">+ Add Question</button>
+  <h4>Or upload a PDF</h4><small>Format: 1. Question / A. option / B. option / C. option / D. option / Answer: B</small><input type="file" id="pf" accept=".pdf" onchange="readPdf(this.files[0])"><div id="pv"></div><button class="g" onclick="saveExam()">Save</button>`; }
+function addQ(){ const q = $("qq").value.trim(), o = [0,1,2,3].map(i => $("a"+i).value.trim());
   if(!q || o.some(x => !x)) return alert("Fill the question and all 4 options");
-  Q.push({q, o, a:+$("ans").value}); ["qq","a0","a1","a2","a3"].forEach(i => $(i).value = ""); prev();
-}
+  Q.push({q, o, a:+$("ans").value}); ["qq","a0","a1","a2","a3"].forEach(i => $(i).value = ""); prev(); }
 function prev(){ $("pv").innerHTML = `<p><b>${Q.length} question(s) ready</b></p>` + Q.map((q,i) => `<p>${i+1}. ${esc(q.q)} <small>(Ans: ${"ABCD"[q.a]})</small> <button class="r" onclick="Q.splice(${i},1);prev()">x</button></p>`).join(""); }
-async function readPdf(f){
-  if(!f) return;
+async function readPdf(f){ if(!f) return;
   const pdf = await pdfjsLib.getDocument({data: await f.arrayBuffer()}).promise; let lines = [];
-  for(let p=1; p<=pdf.numPages; p++){
-    const items = (await (await pdf.getPage(p)).getTextContent()).items; let y = null, cur = "";
-    items.forEach(it => { if(y !== null && Math.abs(it.transform[5]-y) > 3){ lines.push(cur); cur = ""; } cur += it.str + " "; y = it.transform[5]; });
-    lines.push(cur);
-  }
+  for(let p=1; p<=pdf.numPages; p++){ const it = (await (await pdf.getPage(p)).getTextContent()).items; let y = null, cur = "";
+    it.forEach(t => { if(y !== null && Math.abs(t.transform[5]-y) > 3){ lines.push(cur); cur = ""; } cur += t.str + " "; y = t.transform[5]; }); lines.push(cur); }
   let q = null, out = [];
-  lines.map(l => l.trim()).filter(Boolean).forEach(l => {
-    let m;
+  lines.map(l => l.trim()).filter(Boolean).forEach(l => { let m;
     if(m = l.match(/^\d+\s*[.)]\s*(.*)/)){ q = {q:m[1], o:[], a:-1}; out.push(q); }
     else if(q && (m = l.match(/^\(?([A-D])[.)]\s*(.*)/i))) q.o.push(m[2]);
     else if(q && (m = l.match(/^(?:answer|ans)\s*[:\-]?\s*\(?([A-D])/i))) q.a = "ABCD".indexOf(m[1].toUpperCase());
-    else if(q && !q.o.length) q.q += " " + l;
-  });
-  const good = out.filter(x => x.o.length === 4 && x.a >= 0);
-  Q.push(...good); prev();
-  alert(`${good.length} questions found` + (out.length > good.length ? `, ${out.length-good.length} skipped (check format)` : ""));
-}
+    else if(q && !q.o.length) q.q += " " + l; });
+  const good = out.filter(x => x.o.length === 4 && x.a >= 0); Q.push(...good); prev();
+  alert(`${good.length} questions found` + (out.length > good.length ? `, ${out.length-good.length} skipped (check format)` : "")); }
 async function saveExam(){
   const t=$("et").value.trim(), c=$("ec").value.trim(), k=$("ek").value.trim(), m=+$("em").value;
   if(!t||!c||!k||!m||!Q.length) return alert("Fill title, class, course, time and add questions");
-  await db.collection("exams").add({title:t, cls:c, course:k, mins:m, qs:Q});
-  alert("Test saved! Students can now see it."); teaTab("scores");
-}
+  await db.collection("exams").add({title:t, cls:c, course:k, mins:m, qs:Q, kind:$("ekind").value}); alert("Test saved! Students can now see it."); teaTab("scores"); }
 async function tScores(){
-  const [r, ex] = await Promise.all([all("results"), all("exams")]);
-  r.sort((a,b) => b.time - a.time);
-  $("tb").innerHTML = `<h3>Student Scores</h3><table><tr><th>Student</th><th>Class</th><th>Test</th><th>Score</th></tr>${r.map(x =>
-    `<tr><td>${esc(x.sname)}</td><td>${esc(x.cls)}</td><td>${esc(x.title)}</td><td><b>${x.score}/${x.total}</b></td></tr>`).join("") || "<tr><td colspan=4>No scores yet</td></tr>"}</table>
-  <h3>My Tests</h3>${ex.map(e => `<p>${esc(e.title)} (${esc(e.cls)}) <button class="r" onclick="delDoc('exams','${e.id}','scores')">Delete</button></p>`).join("")}`;
-}
+  const [r, ex] = await Promise.all([all("results"), all("exams")]); r.sort((a,b) => b.time - a.time); X.r = r; const cl = classes(r);
+  $("tb").innerHTML = `<h3>Student Scores</h3><select id="f1" onchange="scList()"><option value="">All classes</option>${cl.map(c => `<option>${esc(c)}</option>`).join("")}</select>
+  <select id="f2" onchange="scList()"><option value="">Exams and Tests</option><option>Exam</option><option>Test</option></select>
+  <button class="g" onclick="csv()">⬇ Download for Excel</button><button class="w" onclick="window.print()">🖨 Print</button><div id="sc2"></div><small>Reset lets that student take it again.</small>
+  <h3>Exams and Tests created</h3>${ex.map(e => `<p>[${esc(e.kind||"Exam")}] ${esc(e.title)} (${esc(e.cls)}, ${esc(e.course)}, ${e.qs.length} questions) <button class="r" onclick="delDoc('exams','${e.id}','scores')">Delete</button></p>`).join("")}`; scList(); }
+const fr = () => X.r.filter(x => (!$("f1").value || key(x.cls) === key($("f1").value)) && (!$("f2").value || (x.kind||"Exam") === $("f2").value));
+function scList(){ const r = fr(); $("sc2").innerHTML = `<p><b>${r.length}</b> result(s)</p><div class="sc"><table><tr><th>Student</th><th>Class</th><th>Type</th><th>Title</th><th>Score</th><th></th></tr>${r.map(x => `<tr><td>${esc(x.sname)}</td><td>${esc(x.cls)}</td><td>${esc(x.kind||"Exam")}</td><td>${esc(x.title)}</td><td><b>${x.score}/${x.total}</b></td><td><button class="o" onclick="delDoc('results','${x.id}','scores')">Reset</button></td></tr>`).join("") || "<tr><td colspan=6>No scores yet</td></tr>"}</table></div>`; }
+function csv(){ dl(`citadel-${$("f1").value || "all"}-${$("f2").value || "all"}-scores.csv`, [["Student","Class","Type","Title","Score","Total","Date"], ...fr().map(x => [x.sname,x.cls,x.kind||"Exam",x.title,x.score,x.total,new Date(x.time).toLocaleString()])]); }
 home();
 </script></body></html>
